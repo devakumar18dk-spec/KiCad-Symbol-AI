@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────── design tokens ─────────────
+   Board stock: charcoal FR4 (dark) / aluminium and mask-white (light), ENIG gold pads, copper actions, teal "verified".
+   Colours are RGB triplets so Tailwind can add opacity. --cv-* are plain hex for the canvas drawings. */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink-950: 237 240 243; --ink-900: 226 231 236; --ink-800: 251 252 253; --ink-700: 208 214 222; --ink-600: 168 177 188;
+  --n-50: 14 18 24; --n-100: 21 26 33; --n-200: 36 43 52; --n-300: 57 67 80; --n-400: 86 97 112; --n-500: 102 114 128; --n-600: 138 148 161;
+  --accent-300: 178 79 24; --accent-400: 196 90 30; --accent-500: 201 80 27; --accent-600: 176 66 18; --accent-700: 154 66 22;
+  --ok-300: 15 118 110; --ok-400: 15 138 126; --ok-500: 18 153 139; --ok-600: 14 122 111;
+  --gold-300: 138 100 16; --gold-400: 168 122 20; --gold-500: 199 149 32;
+  --c-high: 15 138 126; --c-mid: 168 122 20; --c-low: 206 60 52;
+  --on-accent: 255 255 255;
+  --grid-line: rgba(20, 30, 45, 0.045);
+  --panel-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 18px -10px rgba(16, 24, 40, 0.16);
+  --page-wash: radial-gradient(1100px 520px at 12% -10%, rgba(201, 80, 27, 0.07), transparent 60%), radial-gradient(900px 480px at 100% 0%, rgba(15, 138, 126, 0.07), transparent 55%);
+
+  --cv-bg: #F5F7F9; --cv-dot: #C9D1DA; --cv-body: #FFF4CF; --cv-body-line: #8A5A00;
+  --cv-ref: #0E7A6F; --cv-value: #566170; --cv-pin-no: #8A6410; --cv-pin-name: #151A21; --cv-sel: #C9501B;
+  --cv-high: #0F8A7E; --cv-mid: #B07A12; --cv-low: #CE3C34;
+  --cv-cu: #C0504D; --cv-paste: #6E7C86; --cv-silk: #3B4552; --cv-fab: #7C8F86; --cv-court: #B02FCB; --cv-hole: #F5F7F9;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink-950: 11 13 16; --ink-900: 16 19 23; --ink-800: 24 28 34; --ink-700: 40 46 55; --ink-600: 58 66 77;
+  --n-50: 244 241 232; --n-100: 236 232 220; --n-200: 214 210 198; --n-300: 185 182 172; --n-400: 142 141 136; --n-500: 118 119 124; --n-600: 86 88 95;
+  --accent-300: 244 181 138; --accent-400: 238 148 85; --accent-500: 226 116 46; --accent-600: 196 94 32; --accent-700: 156 74 25;
+  --ok-300: 127 216 203; --ok-400: 63 193 176; --ok-500: 31 168 150; --ok-600: 22 135 117;
+  --gold-300: 243 217 139; --gold-400: 232 190 85; --gold-500: 212 161 47;
+  --c-high: 63 193 176; --c-mid: 232 190 85; --c-low: 240 97 90;
+  --on-accent: 16 19 23;
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px -18px rgba(0, 0, 0, 0.7);
+  --page-wash: radial-gradient(1100px 520px at 12% -10%, rgba(226, 116, 46, 0.09), transparent 60%), radial-gradient(900px 480px at 100% 0%, rgba(63, 193, 176, 0.07), transparent 55%);
+
+  --cv-bg: #0C0F12; --cv-dot: #29313A; --cv-body: #151B21; --cv-body-line: #E8BE55;
+  --cv-ref: #3FC1B0; --cv-value: #8E8D88; --cv-pin-no: #F3D98B; --cv-pin-name: #ECE8DC; --cv-sel: #EE9455;
+  --cv-high: #3FC1B0; --cv-mid: #E8BE55; --cv-low: #F0615A;
+  --cv-cu: #D0605C; --cv-paste: #9AAAAA; --cv-silk: #E8E4C9; --cv-fab: #7C8F86; --cv-court: #D946EF; --cv-hole: #0C0F12;
+}
+
+@layer base {
+  body {
+    @apply bg-ink-900 text-neutral-100 antialiased;
+    background-image: var(--page-wash);
+    background-attachment: fixed;
+  }
+  ::selection { @apply bg-accent-500/30; }
+  :focus-visible { outline: 2px solid rgb(var(--accent-500)); outline-offset: 2px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background-color: rgb(var(--ink-600)); border-radius: 8px; border: 2px solid rgb(var(--ink-900)); }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgb(var(--accent-600)); }
+}
+
+@layer components {
+  /* A panel: a solid surface with a hairline border and a soft shadow (no blur, so text stays crisp in both themes). */
+  .panel {
+    @apply relative rounded-lg border border-ink-700 bg-ink-800;
+    box-shadow: var(--panel-shadow);
+  }
+
+  /* Four corner brackets, like a viewfinder frame -- a technical motif for the pieces you work in. */
+  .panel-bracketed .corner-tl, .panel-bracketed .corner-tr, .panel-bracketed .corner-bl, .panel-bracketed .corner-br {
+    content: ""; position: absolute; width: 14px; height: 14px; border-color: rgb(var(--gold-400)); opacity: 0.75; pointer-events: none;
+  }
+  .panel-bracketed .corner-tl { top: -1px; left: -1px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 10px; }
+  .panel-bracketed .corner-tr { top: -1px; right: -1px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 10px; }
+  .panel-bracketed .corner-bl { bottom: -1px; left: -1px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 10px; }
+  .panel-bracketed .corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 10px; }
+
+  .label-eyebrow { @apply font-mono text-[11px] tracking-wide text-neutral-400; }
+  .text-gradient-accent { @apply bg-gradient-to-r from-gold-400 via-accent-400 to-accent-500 bg-clip-text text-transparent; }
+  .glow-dot { @apply h-1.5 w-1.5 rounded-full bg-ok-400; box-shadow: 0 0 8px 1px rgb(var(--ok-400) / 0.6); }
+  .window-chrome { @apply flex items-center gap-1.5 border-b border-ink-700 bg-ink-900/50 px-3 py-2; }
+}
+
+@layer utilities {
+  .animate-fade-up { animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .animate-trace { stroke-dasharray: 600; stroke-dashoffset: 600; animation: trace 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards; }
+}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes trace { to { stroke-dashoffset: 0; } }
+@keyframes pulse-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  .animate-trace { stroke-dashoffset: 0; }
+}
+
+/* ---------- Calculators: cartoon, glossy "neural tree" look ---------- */
+:root, [data-theme="light"], [data-theme="dark"] {
+  --toy-copper: 214 84 28; --toy-sky: 30 120 220; --toy-violet: 112 80 220; --toy-teal: 10 140 124;
+}
+[data-theme="dark"] { --toy-copper: 232 108 46; --toy-sky: 52 140 238; --toy-violet: 134 104 240; --toy-teal: 20 165 146; }
+
+@layer components {
+  .toy-card {
+    --edge: color-mix(in srgb, rgb(var(--h)) 55%, black);
+    position: relative; display: flex; flex-direction: column;
+    border-radius: 22px; border: 2.5px solid var(--edge);
+    background: rgb(var(--ink-800));
+    box-shadow: 0 5px 0 var(--edge), 0 14px 26px -12px rgb(0 0 0 / 0.28);
+    transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease;
+  }
+  .toy-card:hover { transform: translateY(-4px) rotate(-0.35deg); box-shadow: 0 9px 0 var(--edge), 0 22px 30px -14px rgb(0 0 0 / 0.34); }
+  /* chip legs down both sides */
+  .toy-card::before, .toy-card::after {
+    content: ""; position: absolute; top: 64px; bottom: 22px; width: 9px; pointer-events: none; z-index: -1;
+    background: repeating-linear-gradient(to bottom, rgb(var(--h)) 0 7px, transparent 7px 16px);
+    border-radius: 3px; opacity: .85;
+  }
+  .toy-card::before { left: -11px; }
+  .toy-card::after { right: -11px; }
+  .toy-head {
+    position: relative; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 19px 19px 0 0; overflow: hidden;
+    background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--h)) 70%, white) 0%, rgb(var(--h)) 55%, color-mix(in srgb, rgb(var(--h)) 88%, black) 100%);
+    border-bottom: 2.5px solid var(--edge); color: #fff; text-shadow: 0 1px 0 rgb(0 0 0 / .3);
+  }
+  .toy-head::after { /* glossy band */
+    content: ""; position: absolute; left: 6px; right: 6px; top: 3px; height: 42%; border-radius: 14px 14px 40px 40px / 14px 14px 18px 18px;
+    background: linear-gradient(180deg, rgb(255 255 255 / .55), rgb(255 255 255 / .06)); pointer-events: none;
+  }
+  .toy-pin1 { width: 14px; height: 14px; border-radius: 999px; background: #fff; box-shadow: inset -2px -2px 0 rgb(0 0 0 / .18), 0 0 0 2px rgb(0 0 0 / .22); flex: none; position: relative; z-index: 1; }
+  .toy-field {
+    border-radius: 12px; border: 2px solid color-mix(in srgb, rgb(var(--h)) 35%, rgb(var(--ink-600)));
+    background: rgb(var(--ink-950)); padding: 8px 10px; color: rgb(var(--n-50)); width: 100%;
+    box-shadow: inset 0 2px 0 rgb(0 0 0 / .06); transition: border-color .15s, box-shadow .15s;
+  }
+  .toy-field:focus { outline: none; border-color: rgb(var(--h)); box-shadow: 0 0 0 4px rgb(var(--h) / .22); }
+  .candy {
+    --edge: color-mix(in srgb, rgb(var(--h)) 55%, black);
+    position: relative; overflow: hidden; width: 100%; border-radius: 14px; border: 2.5px solid var(--edge); padding: 9px 14px;
+    font-weight: 700; font-size: 14px; color: #fff; text-shadow: 0 1px 0 rgb(0 0 0 / .3);
+    background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--h)) 65%, white), rgb(var(--h)) 60%, color-mix(in srgb, rgb(var(--h)) 90%, black));
+    box-shadow: 0 4px 0 var(--edge), inset 0 2px 0 rgb(255 255 255 / .45);
+    transition: transform .12s ease, box-shadow .12s ease, filter .15s;
+  }
+  .candy::after { content: ""; position: absolute; left: 8px; right: 8px; top: 3px; height: 40%; border-radius: 10px 10px 30px 30px / 10px 10px 14px 14px; background: linear-gradient(180deg, rgb(255 255 255 / .5), rgb(255 255 255 / 0)); pointer-events: none; }
+  .candy:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .candy:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge), inset 0 2px 0 rgb(255 255 255 / .35); }
+  .candy:disabled { opacity: .7; cursor: wait; }
+  .toy-pill {
+    display: inline-flex; align-items: center; border-radius: 999px; padding: 1px 9px; font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 0 rgb(0 0 0 / .3);
+    border: 2px solid color-mix(in srgb, var(--pc) 55%, black); background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 60%, white), var(--pc));
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--pc) 55%, black);
+  }
+  .toy-flash { animation: toy-flash 1.4s ease; }
+  @keyframes toy-flash { 0%,100% { transform: none } 20% { transform: translateY(-8px) scale(1.02) } 40% { transform: translateY(0) scale(1) } 60% { transform: translateY(-4px) } }
+  .toy-bubble { position: absolute; border-radius: 999px; pointer-events: none; animation: toy-float 9s ease-in-out infinite;
+    background: radial-gradient(circle at 30% 28%, rgb(255 255 255 / .85) 0 12%, rgb(var(--h) / .35) 13% 60%, rgb(var(--h) / .12) 100%); border: 2px solid rgb(var(--h) / .45); }
+  @keyframes toy-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-18px) } }
+  .toy-blink { transform-box: fill-box; transform-origin: center; animation: toy-blink 4.5s infinite; }
+  @keyframes toy-blink { 0%,92%,100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+  .toy-node { transition: transform .3s cubic-bezier(.34,1.56,.64,1), filter .2s; }
+  .toy-node:hover { transform: translate(-50%, -50%) scale(1.06); filter: brightness(1.06); }
+  @media (prefers-reduced-motion: reduce) {
+    .toy-card, .toy-card:hover, .toy-node, .candy { transition: none; transform: none; }
+    .toy-bubble, .toy-blink, .toy-flash { animation: none; }
+    .toy-pulse { display: none; }
+  }
+}

@@ -1,0 +1,3 @@
+# Optional: OCR of uploaded pinout images. Large download (~1 GB). Needs a Python version PaddlePaddle ships wheels for (3.9-3.12 is the safe range).
+paddlepaddle>=2.6.1
+paddleocr>=2.7.3

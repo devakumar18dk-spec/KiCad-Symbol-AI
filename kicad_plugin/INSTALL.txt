@@ -1,0 +1,17 @@
+KiCad Symbol AI plugin
+======================
+1. Start the KiCad Symbol AI backend (default http://127.0.0.1:8000).
+2. EASY WAY (no KiCad plugin needed), from this folder:
+     python -m kicad_symbol_ai list
+     python -m kicad_symbol_ai install LM358
+   This writes one library (KicadSymbolAI) to ~/KicadSymbolAI-library and registers it in KiCad's
+   library tables. Restart KiCad afterwards.
+3. DIALOG INSIDE KICAD (PCB Editor > Tools > External Plugins): copy the folder "kicad_symbol_ai"
+   into KiCad's user plugins folder (in KiCad: Preferences > Configure Paths, or Help > About >
+   Copy Version Info shows the user plugin path), then Tools > External Plugins > Refresh Plugins.
+   The exact folder differs per KiCad version and operating system; the command-line route in step 2
+   works everywhere and is the more reliable one.
+If the backend has accounts turned on (AUTH_ENABLED=true), sign in once:
+     python -m kicad_symbol_ai login <the email you registered with>
+   (saves a private token in your home folder; `logout` removes it).
+Use --url if the backend is on another address. Re-installing a part updates it in place.

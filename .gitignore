@@ -1,0 +1,14 @@
+# Runtime data -- structure is tracked via .gitkeep, contents are not.
+/uploads/*
+/outputs/*
+!/uploads/.gitkeep
+!/outputs/.gitkeep
+
+.DS_Store
+
+# Local environments
+.venv/
+node_modules/
+.next/
+.env
+*.db

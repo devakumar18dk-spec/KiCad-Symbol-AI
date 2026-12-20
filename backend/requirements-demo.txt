@@ -1,0 +1,35 @@
+# Everything needed to RUN the app and the demo. OCR (PaddleOCR) is optional: see requirements-ocr.txt.
+# --- Web framework ---
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9      # required by FastAPI for Form()/File() parsing
+
+# --- Data validation / settings ---
+pydantic>=2.7.0
+pydantic-settings>=2.2.1
+
+# --- Database ---
+sqlalchemy>=2.0.29
+
+# --- PDF ---
+pymupdf>=1.24.0
+
+# --- OCR ---
+
+# --- Vision AI providers (multi-provider with automatic fallback -- see
+#     app/services/vision_providers/. You only need an API key for the
+#     provider(s) you actually want to use; unconfigured providers are
+#     skipped automatically, but at least one key is required.) ---
+openai>=1.30.0                # OpenAI GPT vision
+anthropic>=0.40.0             # Anthropic Claude vision
+google-genai>=1.0.0           # Google Gemini vision (current unified SDK;
+                               # NOT the deprecated `google-generativeai` package)
+
+# --- Images ---
+pillow>=10.3.0
+
+# --- HTTP client (datasheet download) ---
+httpx>=0.27.0
+
+# --- KiCad file parser (library check) ---
+kiutils>=1.4.8
